@@ -61,11 +61,6 @@ Start the app and open http://localhost:3000:
 npm run dev
 ```
 
-## Project structureapp/
-├── page.tsx # The whole UI: editor, results, history, export
-├── api/review/route.ts # Server route that sends code to Claude and returns JSON
-├── layout.tsx
-└── globals.css
 ## What I learned
 
 - **Prompt engineering for structured output:** getting an LLM to return consistent JSON that a UI can rely on, and cleaning the response before parsing it
