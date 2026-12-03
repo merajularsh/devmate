@@ -1,233 +1,86 @@
-# 🔍 DevMate — AI Code Reviewer
+# DevMate — AI Code Reviewer
 
-An intelligent code reviewer powered by Claude AI. Paste your code, and get **instant feedback on bugs, security issues, and improvements**.
+Paste your code and get an instant review: bugs, security problems and bad practices, each with a severity level, an explanation and a fixed version of your code.
 
-**Live:** https://devmate-gamma.vercel.app/
+**Live demo:** https://devmate-gamma.vercel.app
 
----
-
-## ✨ What DevMate Does
-
-You paste code → DevMate analyzes it → You get:
-- 🐛 **Bugs found** (with severity levels: 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW)
-- 🔒 **Security vulnerabilities** (SQL injection, XSS, unsafe operations)
-- ⚡ **Performance issues** (slow loops, inefficient code)
-- ✅ **Fixed version** of your code
-- 📋 **Explanations** for each issue and how to fix it
+![DevMate reviewing Python code with a SQL injection bug](docs/devmate-screenshot.png)
 
 ---
 
-## 🎯 Features
+## Features
 
-| Feature | What It Does |
-|---------|------------|
-| **Multi-Language Support** | Python, JavaScript, TypeScript, Java, C++, C#, Go, Rust, PHP, Ruby, SQL |
-| **Auto-Detection** | Doesn't know the language? DevMate figures it out |
-| **Severity Levels** | Issues marked as High (critical), Medium (important), or Low (nice-to-fix) |
-| **Improved Code** | Get a corrected version with one click |
-| **Line Numbers** | Know exactly which line has the problem |
-| **Syntax Highlighting** | Beautiful color-coded code display |
-| **Save Reviews** | Keep a history of all your past reviews |
-| **Export Markdown** | Download your review as a .md file |
-| **Side-by-Side View** | Compare original vs improved code |
-| **Copy Button** | One-click copy of improved code to clipboard |
+- **Finds real problems:** bugs, security holes (such as SQL injection or hardcoded passwords), performance issues and readability problems
+- **Severity levels:** 🔴 High (bugs, crashes, security), 🟡 Medium (performance, bad practice), 🟢 Low (style)
+- **Improved code:** a corrected version of your code, ready to copy with one click
+- **Side-by-side view:** original and improved code next to each other, with a list of what changed
+- **11 languages plus auto-detect:** Python, JavaScript, TypeScript, Java, C++, C#, Go, Rust, PHP, Ruby, SQL
+- **Review history:** saves your last 15 reviews in the browser, so you can reopen or delete them
+- **Export:** download any review as a Markdown (`.md`) file
+- **Editor with line numbers** and syntax-highlighted results
 
----
+## How it works
 
-## 🚀 How to Use (3 Steps)
+1. You paste code in the browser and click **Review Code**.
+2. The page sends the code to a Next.js API route (`/api/review`) on the server.
+3. The server sends the code to Claude (Haiku 4.5) with a prompt that asks for a review in a fixed JSON shape (`language`, `summary`, `issues[]`, `improvedCode`).
+4. The page shows the summary, the issues and the improved code.
 
-### Step 1: Paste Your Code
-Click in the code box on the left and paste any code (Python, JavaScript, etc.)
+The API key stays on the server and is never sent to the browser.
 
-### Step 2: Click "Review Code"
-Wait 2-3 seconds while Claude AI analyzes it
+## Tech stack
 
-### Step 3: Read the Feedback
-You'll see:
-- What your code does (summary)
-- Issues found (with fixes)
-- Improved version of your code
+| Part | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| AI | Claude Haiku 4.5 via the Anthropic SDK |
+| Code display | react-syntax-highlighter |
+| Storage | Browser localStorage (review history) |
+| Hosting | Vercel |
 
-**That's it!** Copy the improved code and use it.
+## Run it locally
 
----
+You need Node.js 20+ and an Anthropic API key from [console.anthropic.com](https://console.anthropic.com).
 
-## 💻 Try It Now
-
-### Example 1: Python Bug
-```python
-def add_to_list(item, items=[]):
-    items.append(item)
-    return items
+```bash
+git clone https://github.com/merajularsh/devmate.git
+cd devmate
+npm install
 ```
 
-**DevMate will find:**
-- 🔴 HIGH: Mutable default argument (shared across calls)
-- 🟡 MEDIUM: Should use `items=None` instead
+Create a file called `.env.local` in the project folder:
 
----
-
-### Example 2: JavaScript Bug
-```javascript
-for (let i = 0; i <= arr.length; i++) {
-    console.log(arr[i]);  // BUG: causes undefined
-}
+```env
+ANTHROPIC_API_KEY=your-key-here
 ```
 
-**DevMate will find:**
-- 🔴 HIGH: Loop goes out of bounds (`i <= arr.length` should be `i < arr.length`)
-- 🟢 LOW: Could use `for...of` loop instead
+Start the app and open http://localhost:3000:
 
----
-
-### Example 3: SQL Security Issue
-```sql
-SELECT * FROM users WHERE email = '" + userInput + "';
+```bash
+npm run dev
 ```
 
-**DevMate will find:**
-- 🔴 HIGH: SQL injection vulnerability (attacker can see all users)
-- 🔴 HIGH: Use parameterized queries instead
+## Project structureapp/
+├── page.tsx # The whole UI: editor, results, history, export
+├── api/review/route.ts # Server route that sends code to Claude and returns JSON
+├── layout.tsx
+└── globals.css
+## What I learned
 
----
+- **Prompt engineering for structured output:** getting an LLM to return consistent JSON that a UI can rely on, and cleaning the response before parsing it
+- **Keeping secrets on the server:** calling the AI from a Next.js API route, so the API key never reaches the browser
+- **Handling failures:** validating input, catching API errors and showing a clear message to the user
+- **Deploying to production:** environment variables on Vercel and debugging differences between local and live
+- **Using Git to recover:** I tried adding Stripe payments, decided to drop them, and used Git history to restore the last working version cleanly
 
-## 🛠️ Tech Stack
+## Privacy
 
-- **Frontend:** Next.js 16, React, Tailwind CSS
-- **AI Engine:** Claude Sonnet 4 (Anthropic API)
-- **Code Display:** react-syntax-highlighter
-- **Hosting:** Vercel
-- **Language:** TypeScript
+Your code is sent to the Anthropic API to be reviewed. Reviews are saved only in your own browser. Don't paste passwords, API keys or other secrets.
 
----
+## Author
 
-## 💡 Why DevMate?
+**Merajul Arsh**: fresher building AI-powered developer tools
 
-### For Students
-- Learn what makes code good/bad
-- Understand security vulnerabilities
-- Get better at debugging
-
-### For Junior Developers
-- Catch bugs before code review
-- Learn best practices
-- Improve code quality
-
-### For Freshers Building Portfolio
-- Shows understanding of multiple languages
-- Demonstrates AI/ML integration
-- Proves full-stack development skills
-
----
-
-## 📖 What I Learned Building This
-
-### Technical Skills
-✅ **Prompt Engineering** — Getting Claude to return consistent, structured JSON
-✅ **Multi-Language Support** — Handling 11+ programming languages correctly
-✅ **React State Management** — Building responsive UIs with hooks
-✅ **API Integration** — Connecting Next.js to Claude API securely
-✅ **Code Highlighting** — Using libraries to display code beautifully
-✅ **Full-Stack Deployment** — From local development to production on Vercel
-✅ **Data Persistence** — Saving reviews to browser storage (localStorage)
-
-### Problem-Solving
-✅ Debugging authentication errors
-✅ Optimizing API responses for cost
-✅ Handling edge cases (empty code, very long code, etc.)
-✅ Creating intuitive user experiences
-
----
-
-## 🎮 Try Common Examples
-
-### Find Off-by-One Errors
-```python
-for i in range(len(list)):  # Should be range(len(list)-1)?
-    print(list[i+1])
-```
-
-### Find Null Pointer Issues
-```java
-String text = getInput();
-int length = text.length();  // What if text is null?
-```
-
-### Find Logic Bugs
-```javascript
-if (age > 18) {
-    console.log("Not an adult");  // BUG: logic is backwards
-}
-```
-
----
-
-## 📊 Stats
-
-- **Build Time:** 8 hours (start to deployed)
-- **Languages Supported:** 11+
-- **Issue Types Detected:** 20+
-- **Lines of Code:** 700+
-
----
-
-## 🔮 Coming Soon
-
-- 🧪 Testing suggestions (Claude generates test cases)
-- ⚡ Performance analysis (time complexity breakdown)
-- 🎨 Dark/Light mode
-- 📊 Complexity badges (Easy/Medium/Complex)
-- 🔄 Batch analysis (review multiple files)
-- 🔐 User accounts & review history
-
----
-
-## 🎓 How This Helps Your Resume
-
-**Interview Question:** "Tell us about a project you built."
-
-**Your Answer:**
-> I built DevMate, an AI code reviewer that analyzes code across 11 programming languages and detects bugs, security vulnerabilities, and performance issues.
->
-> The technical challenge was designing prompts that return consistent JSON, which let me build a reliable UI. I also optimized it to use Claude's API cost-efficiently while maintaining code quality.
->
-> It's live on Vercel and demonstrates full-stack development: Next.js frontend, API integration, real-time UI updates, and production deployment.
-
-**Skills it shows:**
-✅ AI/LLM integration
-✅ Frontend development (React, Tailwind)
-✅ Backend development (Next.js API routes)
-✅ Full-stack deployment (Vercel)
-✅ Problem-solving (prompt engineering)
-✅ Multiple programming languages
-
----
-
-## 🤔 Questions?
-
-- **How does it work?** Paste code → Claude AI analyzes it → Smart feedback
-- **Is it free?** Yes! Currently free to use
-- **Is my code private?** Code is sent to Claude API for analysis. Don't paste secrets (passwords, keys)
-- **Which languages?** Python, JavaScript, TypeScript, Java, C++, C#, Go, Rust, PHP, Ruby, SQL
-
----
-
-## 📄 License
-
-MIT — Feel free to fork, modify, and use for learning
-
----
-
-## 🚀 Built by Merajul Arsh
-
-**Fresher learning AI & full-stack development**
-
-- **GitHub:** [github.com/merajularsh/devmate](https://github.com/merajularsh/devmate)
-- **Live:** https://devmate-gamma.vercel.app/
-
----
-
-## 🎯 Next Steps
-
-1. **Try it:** Paste buggy code at devmate.vercel.app
-2. **Share it:** Send to
+- GitHub: [@merajularsh](https://github.com/merajularsh)
+- Live project: https://devmate-gamma.vercel.app
