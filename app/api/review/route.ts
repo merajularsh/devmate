@@ -12,9 +12,11 @@ Analyze the code the user sends and respond with ONLY valid JSON (no markdown, n
   "issues": [
     { "line": number or null, "severity": "high" | "medium" | "low", "problem": "what is wrong", "fix": "how to fix it" }
   ],
-  "improvedCode": "the full corrected version of the code"
+  "improvedCode": "the full corrected version of the code",
+  "score": a whole number from 1 to 10 rating the ORIGINAL code's overall quality
 }
 Severity guide: high = bugs, crashes, security holes; medium = performance or bad practice; low = style and readability.
+Score guide: 9-10 = clean, no real issues; 7-8 = minor issues only; 4-6 = has medium issues or one high issue; 1-3 = several high issues or code that will not run.
 If there are no issues, return an empty issues array. If the input is not code, set language to "unknown" and explain in summary.`;
 
 // ---- Rate limit: max 20 reviews per hour from the same visitor (IP address) ----
@@ -87,6 +89,15 @@ export async function POST(req: Request) {
     const cleaned = text.replace(/`{3}(?:json)?/g, "").trim();
 
     const review = JSON.parse(cleaned);
+
+    // Keep the score a whole number between 1 and 10 (or drop it if the AI skipped it)
+    const score = Number(review.score);
+    if (Number.isFinite(score)) {
+      review.score = Math.min(10, Math.max(1, Math.round(score)));
+    } else {
+      delete review.score;
+    }
+
     return Response.json(review);
   } catch (error) {
     console.error("Review error details:", error);
